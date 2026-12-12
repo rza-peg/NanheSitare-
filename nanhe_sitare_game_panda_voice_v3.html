@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#6c55d9">
+<title>नन्हे सितारे – खेलो और सीखो</title>
+<style>
+:root{--purple:#6c55d9;--ink:#28234a;--paper:#fff;--bg:#f4f1ff;--green:#168a58}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#eeeaff,#fff8e8);font-family:system-ui,"Noto Sans Devanagari",sans-serif;color:var(--ink)}
+.app{max-width:560px;margin:auto;min-height:100vh;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h1{font-size:25px;margin:5px 0} .sub{color:#6d6688;font-size:13px}
+.pill,.btn{border:0;border-radius:16px;padding:11px 14px;font-weight:800;background:#fff;color:var(--purple);box-shadow:0 3px 12px #30208016}
+.hero{margin:18px 0;background:linear-gradient(135deg,#7058df,#9a78ef);border-radius:26px;padding:20px;color:white;text-align:center;box-shadow:0 10px 24px #7058df35}
+.mascot{font-size:68px;line-height:1.2}.hero h2{margin:5px 0;font-size:23px}.hero p{margin:5px 0 12px}
+.stats{display:flex;gap:10px}.stat{flex:1;background:#fff;border-radius:17px;padding:12px;text-align:center;font-weight:800}.stat small{display:block;color:#817a9c;font-weight:600}
+.section-title{font-size:18px;margin:20px 2px 10px}
+.worlds{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.world{border:2px solid transparent;background:white;border-radius:20px;padding:15px;text-align:left;min-height:120px;color:var(--ink);box-shadow:0 4px 14px #3020800d}
+.world:active,.choice:active{transform:scale(.98)}.world .emoji{font-size:34px}.world strong{display:block;margin:5px 0}.world small{color:#77718e}
+.panel{margin-top:16px;background:#fff;border-radius:23px;padding:18px;box-shadow:0 5px 18px #30208012}
+.hidden{display:none}.progress{height:8px;background:#eeeaf8;border-radius:20px;overflow:hidden;margin:12px 0}.progress span{display:block;height:100%;background:#f4b83e;width:0}
+.question{font-size:22px;line-height:1.45;text-align:center;margin:18px 0 8px}.hint{text-align:center;color:#827b9a;font-size:14px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.choice{background:#f5f2ff;border:2px solid #eee9ff;border-radius:17px;padding:17px 8px;font-size:18px;font-weight:800;color:var(--ink);min-height:66px}
+.choice.correct{background:#e5f8ee;border-color:#37b879}.choice.wrong{background:#fff0ed;border-color:#e58c7b}
+.feedback{text-align:center;font-weight:800;font-size:18px;margin:14px 0;min-height:28px}
+.primary{display:block;width:100%;border:0;border-radius:17px;background:var(--purple);color:white;padding:15px;font-size:17px;font-weight:800;margin-top:14px}
+.secondary{background:#f1edff;color:var(--purple)}
+footer{text-align:center;color:#89829e;font-size:12px;margin:22px 0}
+.story-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+.story-card{background:#fff;border:2px solid #eee9ff;border-radius:17px;padding:14px;text-align:left;color:var(--ink)}
+.story-card strong{display:block;margin-bottom:5px}.story-card small{color:#77718e}
+.reward-note{background:#fff8df;border-radius:15px;padding:12px;margin-top:12px;font-weight:700;color:#77561a}
+label{font-weight:700}input{padding:12px;border:1px solid #ddd5f5;border-radius:12px;width:100%;font-size:16px;margin:8px 0}
+@media(min-width:500px){.app{padding:24px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div><h1>🌟 नन्हे सितारे</h1><div class="sub">खेलो भी • सीखो भी</div></div>
+ <button class="pill" id="langBtn" onclick="toggleLang()">हिंदी / English</button>
+</header>
+<section class="hero">
+ <div class="mascot">🐼</div>
+ <h2 id="welcome">नमस्ते छोटे दोस्त!</h2>
+ <p id="welcomeSub">आज खेल-खेल में कुछ नया सीखें?</p>
+ <button class="pill" onclick="startGame('mix')" id="startBtn">खेल शुरू करें ▶</button>
+ <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px">
+  <button class="pill" onclick="pandaSpeak('hi')">🐼 हिंदी में सुनो</button>
+  <button class="pill" onclick="pandaSpeak('en')">🐼 English सुनो</button>
+  <button class="pill" onclick="pandaCountToTwenty()">🔢 1 से 20 गिनती</button>
+ </div>
+ <p id="voiceNote" style="font-size:12px;margin:10px 0 0;opacity:.9">पांडा टीचर की प्यारी आवाज़ सुनने के लिए बटन दबाएँ।</p>
+</section>
+<div class="stats">
+ <div class="stat"><span id="starCount">⭐ 0</span><small id="starLabel">मेरे सितारे</small></div>
+ <div class="stat"><span id="levelCount">1 / 5</span><small id="levelLabel">आज के सवाल</small></div>
+</div>
+<h3 class="section-title" id="worldTitle">अपनी पसंद की दुनिया चुनो</h3>
+<div class="worlds">
+ <button class="world" onclick="startGame('count')"><span class="emoji">🍎</span><strong>गिनती / Numbers</strong><small>1 से 20 तक</small></button>
+ <button class="world" onclick="startGame('abc')"><span class="emoji">🔤</span><strong>ABCD / English</strong><small>अक्षर और शब्द</small></button>
+ <button class="world" onclick="startGame('hindi')"><span class="emoji">📚</span><strong>हिंदी अक्षर</strong><small>अ से अनार</small></button>
+ <button class="world" onclick="startGame('animals')"><span class="emoji">🦁</span><strong>जानवर / Animals</strong><small>पहचानो और सीखो</small></button>
+ <button class="world" onclick="startGame('colors')"><span class="emoji">🎨</span><strong>रंग / Colours</strong><small>रंग पहचानो</small></button>
+ <button class="world" onclick="startGame('shapes')"><span class="emoji">🔷</span><strong>आकार / Shapes</strong><small>मिलान करो</small></button>
+</div>
+<section class="panel" id="storiesPanel">
+ <h3 class="section-title" style="margin-top:0">📖 छोटी कहानियाँ / Little Stories</h3>
+ <p class="sub">पांडा टीचर के साथ कहानी पढ़ो और सुनो।</p>
+ <div class="story-grid">
+  <button class="story-card" onclick="readStory(0)"><strong>🐰 मेहनती खरगोश</strong><small>मेहनत और कोशिश की कहानी</small></button>
+  <button class="story-card" onclick="readStory(1)"><strong>🌱 नन्हा पौधा</strong><small>पानी और देखभाल की कहानी</small></button>
+  <button class="story-card" onclick="readStory(2)"><strong>🤝 सच्ची दोस्ती</strong><small>मदद और दोस्ती की कहानी</small></button>
+ </div>
+ <div id="storyText" class="sub" style="margin-top:12px;line-height:1.7" aria-live="polite">कहानी चुनो। पांडा टीचर तुम्हें सुनाएगा।</div>
+ <button class="pill" onclick="repeatStory()">🔊 कहानी फिर से सुनो</button>
+</section>
+<section class="panel" id="rewardsPanel">
+ <h3 class="section-title" style="margin-top:0">🏆 मेरे इनाम / My Rewards</h3>
+ <p class="sub">हर 5 सितारों पर एक नया बैज मिलता है। खेलते रहो और सीखते रहो!</p>
+ <div class="reward-note" id="rewardStatus">⭐ 0 सितारे • पहला बैज पाने के लिए 5 सितारे जुटाओ।</div>
+ <div class="sub" id="badgeShelf" style="margin-top:10px">अभी कोई बैज नहीं मिला।</div>
+</section>
+<section class="panel hidden" id="gamePanel">
+ <div style="display:flex;justify-content:space-between;align-items:center"><strong id="category">खेल</strong><button class="pill" onclick="speakQuestion()">🔊 सुनो</button></div>
+ <div class="progress"><span id="bar"></span></div>
+ <div class="question" id="question"></div><div class="hint" id="hint"></div>
+ <div class="choices" id="choices"></div>
+ <div class="feedback" id="feedback" aria-live="polite"></div>
+ <button class="primary hidden" id="nextBtn" onclick="nextQuestion()">अगला सवाल →</button>
+ <button class="primary secondary" onclick="home()">🏠 घर वापस</button>
+</section>
+<section class="panel">
+ <strong>👨‍👩‍👧 माता-पिता के लिए</strong>
+ <p class="sub">बच्चे के साथ बैठकर खेलें। छोटे-छोटे सत्र रखें और सही जवाब से ज्यादा कोशिश की तारीफ करें।</p>
+ <button class="pill" onclick="parentInfo()">प्रगति और सुझाव देखें</button>
+ <div id="parentInfo" class="hidden sub" style="margin-top:12px">इस डेमो में प्रगति इसी पेज पर दिखाई जाती है। बच्चे का नाम, फोटो या निजी जानकारी दर्ज न करें। 10–15 मिनट के बाद छोटा ब्रेक लें।</div>
+</section>
+<footer>बच्चों के लिए सीखने का डेमो • विज्ञापन या चैट नहीं • बड़े की देखरेख में खेलें</footer>
+</div>
+<script>
+const bank={
+ count:[
+  ['दो सेब और एक सेब मिलाकर कितने?', '2 + 1 = ?', ['2','3','4','1'],1],
+  ['किस संख्या के बाद 4 आता है?','What comes after 4?',['3','5','6','2'],1],
+  ['🍌🍌🍌 कितने केले हैं?','Count the bananas',['2','4','3','5'],2],
+  ['एक हाथ में कितनी उंगलियाँ होती हैं?','Count the fingers',['4','5','6','3'],1],
+  ['कौन-सी संख्या सबसे छोटी है?','Which number is smallest?',['3','1','5','4'],1]],
+ abc:[
+  ['A for क्या होता है?','A for ...',['🍎 Apple','🐱 Cat','🐶 Dog','⚽ Ball'],0],
+  ['B for क्या होता है?','B for ...',['🍎 Apple','⚽ Ball','🐟 Fish','☀️ Sun'],1],
+  ['C for क्या होता है?','C for ...',['🐱 Cat','🍌 Banana','🐘 Elephant','🍇 Grapes'],0],
+  ['D for क्या होता है?','D for ...',['🐱 Cat','🐶 Dog','🍎 Apple','🐟 Fish'],1],
+  ['कौन-सा अक्षर A के बाद आता है?','Which letter comes after A?',['C','D','B','E'],2]],
+ hindi:[
+  ['अ से क्या होता है?','अ से ...',['🍎 अनार','🪷 कमल','🐟 मछली','🥭 आम'],0],
+  ['आ से क्या होता है?','आ से ...',['अनार','आम','कमल','घर'],1],
+  ['क से क्या होता है?','क से ...',['मछली','कबूतर','अनार','आम'],1],
+  ['म से क्या होता है?','म से ...',['मछली','कमल','घर','अनार'],0],
+  ['ग से क्या होता है?','ग से ...',['आम','गमला','कबूतर','मछली'],1]],
+ animals:[
+  ['कौन दूध देती है?','Which animal gives milk?',['🐯 बाघ','🐄 गाय','🦁 शेर','🐘 हाथी'],1],
+  ['जंगल का राजा किसे कहते हैं?','King of the jungle?',['🐱 बिल्ली','🐰 खरगोश','🦁 शेर','🐐 बकरी'],2],
+  ['कौन पानी में तैरती है?','Who swims in water?',['🐟 मछली','🐘 हाथी','🐶 कुत्ता','🐦 चिड़िया'],0],
+  ['कौन उड़ सकता है?','Who can fly?',['🐢 कछुआ','🐦 चिड़िया','🐄 गाय','🐘 हाथी'],1],
+  ['कुत्ता कैसी आवाज करता है?','A dog says...',['म्याऊँ','भौं-भौं','दहाड़','में-में'],1]],
+ colors:[
+  ['आसमान का रंग कैसा दिखता है?','What colour is the sky?',['🔴 लाल','🔵 नीला','🟢 हरा','🟡 पीला'],1],
+  ['घास का रंग क्या होता है?','What colour is grass?',['🟢 हरा','🔴 लाल','⚫ काला','🔵 नीला'],0],
+  ['नींबू सामान्यतः किस रंग का होता है?','A lemon is usually...',['🟣 बैंगनी','🟡 पीला','🔵 नीला','⚫ काला'],1],
+  ['टमाटर किस रंग का होता है?','A tomato is...',['🔴 लाल','🟢 हरा','🔵 नीला','⚪ सफेद'],0],
+  ['दूध का रंग क्या होता है?','What colour is milk?',['⚫ काला','🟤 भूरा','⚪ सफेद','🟣 बैंगनी'],2]],
+ shapes:[
+  ['गेंद का आकार कैसा होता है?','A ball is...',['⚪ गोल','🟦 चौकोर','🔺 त्रिकोण','▭ आयत'],0],
+  ['किस आकार की तीन भुजाएँ होती हैं?','Which has 3 sides?',['⚪ गोला','🔺 त्रिकोण','🟦 वर्ग','▭ आयत'],1],
+  ['किस आकार की चार बराबर भुजाएँ होती हैं?','Which has 4 equal sides?',['🟦 वर्ग','🔺 त्रिकोण','⚪ गोला','⭐ तारा'],0],
+  ['पहिया किस आकार का होता है?','A wheel is...',['🔺 त्रिकोण','⚪ गोल','🟦 वर्ग','▭ आयत'],1],
+  ['किताब का आकार अक्सर कैसा होता है?','A book is often...',['⚪ गोल','🔺 त्रिकोण','▭ आयत','⭐ तारा'],2]]
+};
+let lang='hi',items=[],pos=0,score=0,answered=false,totalStars=Number(localStorage.getItem('nanheSitareStars')||0),lastStory=-1;
+const stories=[
+ {hi:'एक खरगोश रोज़ थोड़ा-थोड़ा अभ्यास करता था। शुरुआत में उससे गलती होती थी, लेकिन उसने कोशिश जारी रखी। कुछ दिनों बाद वह तेज़ दौड़ना सीख गया। सीख: रोज़ की छोटी मेहनत से हम बहुत कुछ सीख सकते हैं।',en:'A rabbit practised a little every day. At first, he made mistakes, but he kept trying. After some days, he learned to run faster. Lesson: small efforts every day help us learn.'},
+ {hi:'एक नन्हा पौधा धूप और पानी पाकर धीरे-धीरे बड़ा हुआ। एक बच्ची रोज़ उसे प्यार से पानी देती थी। कुछ समय बाद उस पर सुंदर पत्ते आ गए। सीख: पौधों की देखभाल करनी चाहिए।',en:'A little plant slowly grew with sunlight and water. A child watered it every day. Soon, it had lovely leaves. Lesson: we should care for plants.'},
+ {hi:'दो दोस्त साथ पढ़ते और खेलते थे। जब एक दोस्त को सवाल समझ नहीं आया, तो दूसरे ने धैर्य से उसकी मदद की। दोनों ने मिलकर सवाल हल कर लिया। सीख: मिल-जुलकर मदद करना अच्छी बात है।',en:'Two friends studied and played together. When one friend could not understand a question, the other patiently helped. They solved it together. Lesson: helping one another is kind.'}
+];
+document.getElementById('starCount').textContent='⭐ '+totalStars;
+updateRewards();
+const names={count:'🍎 गिनती की दुनिया',abc:'🔤 ABCD की दुनिया',hindi:'📚 हिंदी की दुनिया',animals:'🦁 जानवरों की दुनिया',colors:'🎨 रंगों की दुनिया',shapes:'🔷 आकार की दुनिया',mix:'🌈 मिली-जुली दुनिया'};
+function toggleLang(){lang=lang==='hi'?'en':'hi';document.getElementById('langBtn').textContent=lang==='hi'?'हिंदी / English':'English / हिंदी';document.getElementById('welcome').textContent=lang==='hi'?'नमस्ते छोटे दोस्त!':'Hello, little star!';document.getElementById('welcomeSub').textContent=lang==='hi'?'आज खेल-खेल में कुछ नया सीखें?':'Ready to learn while playing?';document.getElementById('startBtn').textContent=lang==='hi'?'खेल शुरू करें ▶':'Start playing ▶';updateRewards();}
+function startGame(type){items=type==='mix'?['count','abc','hindi','animals','colors'].map(k=>bank[k][Math.floor(Math.random()*bank[k].length)]):bank[type].slice();items.sort(()=>Math.random()-.5);pos=0;score=0;document.getElementById('gamePanel').classList.remove('hidden');document.getElementById('category').textContent=names[type];showQuestion();document.getElementById('gamePanel').scrollIntoView({behavior:'smooth'});}
+function showQuestion(){answered=false;let q=items[pos];document.getElementById('question').textContent=lang==='hi'?q[0]:q[1];document.getElementById('hint').textContent=lang==='hi'?'सही जवाब चुनो 👇':'Choose the right answer 👇';document.getElementById('bar').style.width=(pos/items.length*100)+'%';document.getElementById('feedback').textContent='';document.getElementById('nextBtn').classList.add('hidden');let c=document.getElementById('choices');c.innerHTML='';q[2].forEach((v,i)=>{let b=document.createElement('button');b.className='choice';b.textContent=v;b.onclick=()=>choose(i,b);c.appendChild(b)});document.getElementById('levelCount').textContent=(pos+1)+' / '+items.length;}
+function choose(i,button){
+ if(answered)return;
+ answered=true;
+ let q=items[pos],buttons=[...document.querySelectorAll('.choice')];
+ buttons.forEach((b,j)=>{b.disabled=true;if(j===q[3])b.classList.add('correct')});
+ if(i===q[3]){
+  score++;totalStars++;
+  localStorage.setItem('nanheSitareStars',String(totalStars));
+  document.getElementById('feedback').textContent=lang==='hi'?'🎉 शाबाश! एक सितारा मिला!':'🎉 Great job! You earned a star!';
+  speakWithPanda(lang==='hi'?'शाबाश! बहुत अच्छा! तुम्हें एक सितारा मिला!':'Well done! Great job! You earned a star!',''+(lang==='hi'?'hi':'en'));
+ }else{
+  button.classList.add('wrong');
+  document.getElementById('feedback').textContent=lang==='hi'?'❤️ कोई बात नहीं! सही जवाब हरे रंग में है।':'❤️ That’s okay! The right answer is shown in green.';
+  speakWithPanda(lang==='hi'?'कोई बात नहीं! फिर कोशिश करो। तुम सीख रहे हो!':'That is okay! Try again. You are learning!',''+(lang==='hi'?'hi':'en'));
+ }
+ document.getElementById('starCount').textContent='⭐ '+totalStars;
+ updateRewards();
+ document.getElementById('nextBtn').classList.remove('hidden');
+ document.getElementById('nextBtn').textContent=pos===items.length-1?(lang==='hi'?'रिजल्ट देखें 🏆':'See results 🏆'):(lang==='hi'?'अगला सवाल →':'Next question →');
+}
+function nextQuestion(){if(pos<items.length-1){pos++;showQuestion()}else{document.getElementById('question').textContent=lang==='hi'?'🏆 खेल पूरा हुआ!':'🏆 Game completed!';document.getElementById('hint').textContent=(lang==='hi'?'आपने ':'You got ')+score+' / '+items.length+(lang==='hi'?' सही जवाब दिए।':' answers correct.');document.getElementById('choices').innerHTML='';document.getElementById('feedback').textContent=lang==='hi'?'तुम बहुत अच्छे से सीख रहे हो! ❤️':'You are learning so well! ❤️';document.getElementById('bar').style.width='100%';document.getElementById('nextBtn').classList.add('hidden');}}
+function speakWithPanda(text,language){
+ if(!('speechSynthesis'in window)||!('SpeechSynthesisUtterance'in window)){
+  alert('इस ब्राउज़र में आवाज़ उपलब्ध नहीं है। Chrome में गेम खोलकर कोशिश करें।');return;
+ }
+ const voices=window.speechSynthesis.getVoices();
+ const prefix=language==='hi'?'hi':'en';
+ const matching=voices.filter(v=>v.lang&&v.lang.toLowerCase().startsWith(prefix));
+ // Choose a natural available voice; pitch and slower speed give a gentle teacher style.
+ const voice=matching.find(v=>/female|woman|heera|kalpana|google/i.test(v.name))||matching[0];
+ const u=new SpeechSynthesisUtterance(text);
+ u.lang=language==='hi'?'hi-IN':'en-IN';
+ if(voice)u.voice=voice;
+ u.rate=0.82;
+ u.pitch=1.32;
+ u.volume=1;
+ window.speechSynthesis.cancel();
+ window.speechSynthesis.speak(u);
+}
+function pandaCountToTwenty(){
+ const hindiNumbers='एक, दो, तीन, चार, पाँच, छह, सात, आठ, नौ, दस, ग्यारह, बारह, तेरह, चौदह, पंद्रह, सोलह, सत्रह, अठारह, उन्नीस, बीस।';
+ const englishNumbers='One, two, three, four, five, six, seven, eight, nine, ten, eleven, twelve, thirteen, fourteen, fifteen, sixteen, seventeen, eighteen, nineteen, twenty.';
+ if(lang==='hi'){
+  speakWithPanda('चलो प्यारे बच्चो, मेरे साथ गिनो। '+hindiNumbers,'hi');
+ }else{
+  speakWithPanda('Come on, little stars, count with me. '+englishNumbers,'en');
+ }
+}
+function pandaSpeak(language){
+ if(language==='hi'){
+  speakWithPanda('नमस्ते प्यारे बच्चो! मैं हूँ आपका पांडा टीचर। चलो गिनती सीखें। एक, दो, तीन, चार, पाँच। शाबाश!', 'hi');
+ }else{
+  speakWithPanda('Hello, little stars! I am your Panda Teacher. Let us learn the ABCs. A for Apple, B for Ball, C for Cat, D for Dog. Great job!', 'en');
+ }
+}
+function speakQuestion(){
+ let q=items[pos];if(!q)return;
+ let text=(lang==='hi'?q[0]:q[1])+'। '+q[2].join('। ');
+ speakWithPanda(text,lang==='hi'?'hi':'en');
+}
+function home(){document.getElementById('gamePanel').classList.add('hidden');}
+function parentInfo(){document.getElementById('parentInfo').classList.toggle('hidden')}
+</script>
+</body>
+</html>
